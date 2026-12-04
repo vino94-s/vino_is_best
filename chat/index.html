@@ -207,7 +207,7 @@ var RQ = new URLSearchParams(location.search);
 var RID = (RQ.get('room') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24);
 var RNAME = (RQ.get('name') || '').replace(/[<>]/g, '').trim().slice(0, 20) || (RID ? RID : '');
 if (RID) ROOM = 'rooms/bung-sudabang-' + RID;
-var PAGE_TITLE = RNAME ? '벙참 수다방 · ' + RNAME : '벙참 수다방';
+var PAGE_TITLE = RNAME ? RNAME + ' 수다방' : '벙참 수다방';
 document.title = PAGE_TITLE;
 var FB_V = '10.12.2';
 var KEEP = 150;
@@ -233,12 +233,13 @@ if (XL) {
   $('whoBtn').title = '접속자 목록';
 }
 if (EMBED) document.body.classList.add('embed');
-if (RNAME && !XL) { $('title').firstChild.textContent = '💬 ' + RNAME; $('title').querySelector('small').textContent = '벙참 수다방 · 별도 방'; }
+if (RNAME && !XL) { $('title').firstChild.textContent = '💬 ' + RNAME + ' 수다방'; $('title').querySelector('small').textContent = RNAME + ' 멤버 실시간 채팅'; }
 if (RNAME && XL) $('title').firstChild.textContent = '업무 협조 요청 회신 로그 (' + RNAME + ')';
 
 /* ── 나 ── */
 var me = null;
-try { me = JSON.parse(localStorage.getItem('bung-chat-me') || 'null'); } catch (e) {}
+var MEKEY = 'bung-chat-me' + (RID ? '-' + RID : '');
+try { me = JSON.parse(localStorage.getItem(MEKEY) || 'null'); } catch (e) {}
 var sid = (function(){ try { var s = sessionStorage.getItem('bung-chat-sid'); if (!s) { s = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('bung-chat-sid', s); } return s; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
 var uid = (function(){ try { var u = localStorage.getItem('bung-chat-uid'); if (!u) { u = Math.random().toString(36).slice(2, 12); localStorage.setItem('bung-chat-uid', u); } return u; } catch (e) { return sid; } })();
 var picked = (me && me.char) || C.list[Math.floor(Math.random() * C.list.length)].id;
@@ -264,7 +265,7 @@ $('setupForm').onsubmit = function(e){
   if (n.length < 2 || n.length > 10) { $('setupErr').textContent = '닉네임은 2~10자로 적어 주세요.'; return; }
   var first = !me;
   me = { nick: n, char: picked };
-  try { localStorage.setItem('bung-chat-me', JSON.stringify(me)); } catch (err) {}
+  try { localStorage.setItem(MEKEY, JSON.stringify(me)); } catch (err) {}
   $('setup').hidden = true; showMe();
   if (connected) arm(first);
   $('text').focus();
