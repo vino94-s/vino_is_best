@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>처인구 맛집 지도</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F1F3EF,#10151A);--sf:light-dark(#fff,#182029);--ink:light-dark(#17202A,#E6ECE9);--mut:light-dark(#55616A,#9DAAB0);--line:light-dark(#D3D9D2,#2D3842);--acc:light-dark(#0D6B5F,#55C4B2);--on:light-dark(#fff,#0C1F1B);--mark:#F2D04A;--hot:#B4410E;--err:light-dark(#B4410E,#F58A4F)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2{font-family:"Gothic A1","Apple SD Gothic Neo",sans-serif;font-weight:900;line-height:1.2;margin:0}p{margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.b{min-height:44px;padding:9px 16px;border-radius:11px;border:1.5px solid var(--line);background:var(--sf);font-weight:600;white-space:nowrap}
+.b.p{background:var(--acc);border-color:var(--acc);color:var(--on)}.b:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}.err{color:var(--err)}
+.app{height:100dvh;min-height:540px;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}
+.bar{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--sf);border-bottom:1px solid var(--line)}
+.bar h1{font-size:21px;margin-right:auto}
+.pane{position:relative;overflow:hidden;background:#e9e6db}#map{position:absolute;inset:0;color:#17202A}
+.pin{position:absolute;transform:translate(-50%,-100%);margin-top:-8px;border:2px solid #fff;background:var(--hot);color:#fff;border-radius:999px;padding:6px 13px;font:600 14px/1.4 "IBM Plex Sans KR",sans-serif;white-space:nowrap;box-shadow:0 3px 8px #0005;cursor:pointer}
+.pin::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.pin.on{background:var(--mark);color:#2B2300}
+.tip{position:absolute;z-index:110;left:12px;right:12px;top:12px;background:var(--mark);color:#2B2300;border-radius:12px;padding:8px 8px 8px 14px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 2px 8px #0004}
+.tip .b{background:#fff;color:#17202A;border-color:#fff}
+.fail{position:absolute;inset:0;z-index:105;display:grid;place-content:center;gap:8px;text-align:center;padding:24px;background:var(--bg)}
+.pop{position:absolute;z-index:108;left:12px;bottom:12px;width:min(370px,calc(100% - 24px));background:var(--sf);border-radius:16px;padding:18px;display:grid;gap:10px;box-shadow:0 8px 28px #0005;max-height:calc(100% - 24px);overflow:auto}
+.pop h2{font-size:22px;padding-right:44px}.x{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;font-size:24px}
+.menu{display:flex;flex-wrap:wrap;gap:6px}.menu b{background:var(--mark);color:#2B2300;border-radius:8px;padding:4px 10px;font-weight:600;font-size:15px}
+.act{display:flex;flex-wrap:wrap;gap:8px}.act a{background:var(--acc);color:var(--on);text-decoration:none;border-radius:11px;padding:10px 16px;font-weight:600;flex:1;text-align:center;white-space:nowrap}
+.side{border-left:1px solid var(--line);overflow:auto;padding:14px;display:grid;gap:10px;align-content:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--sf);font-size:14px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.list button{width:100%;text-align:left;background:var(--sf);border:1px solid var(--line);border-radius:13px;padding:13px 16px;display:grid;gap:2px}
+dialog{border:0;border-radius:18px;background:var(--sf);color:var(--ink);width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:20px}dialog::backdrop{background:#0008}
+form{display:grid;gap:12px}label,.fld{display:grid;gap:4px;font-weight:600;font-size:14px}
+form input,form select{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400;font-size:16px}
+.row{display:flex;gap:8px}.row input{flex:1}.locbox{border:1.5px solid var(--line);border-radius:13px;padding:12px;display:grid;gap:9px}.locbox .mut{font-weight:400}
+.hits{display:grid;gap:6px}.hits button{text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:15px}
+@media(max-width:760px){.app{height:auto;grid-template:auto 66svh auto/minmax(0,1fr)}.side{border:0}}
+</style></head><body>
+<div class="app">
+ <div class="bar"><h1>처인구 맛집 지도</h1><button class="b p" id="add" type="button">+ 맛집 올리기</button></div>
+ <div class="pane"><div id="map"></div>
+  <div class="fail" id="fail" hidden><h2 style="font-size:20px">지도를 불러오지 못했어요</h2><p class="mut" id="failmsg"></p></div>
+  <div class="tip" id="tip" hidden><span>가게 자리를 지도에서 눌러주세요</span><button class="b" id="tipx" type="button">취소</button></div>
+  <div class="pop" id="pop" hidden></div>
+ </div>
+ <aside class="side"><div class="chips" id="chips"></div><p class="mut" id="msg" role="status">맛집을 불러오는 중이에요.</p><ul class="list" id="list"></ul></aside>
+</div>
+<dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 id="dt" style="font-size:22px">맛집 올리기</h2>
+ <label>식당 이름<input id="fn" required maxlength="30" autocomplete="off"></label>
+ <div class="locbox"><div class="fld"><span>위치</span><span class="mut">주소를 모르면 지도에서 가게 자리를 찍어주세요.</span></div>
+  <button class="b p" type="button" id="pick">지도에서 찍기</button>
+  <div class="row"><input id="fa" maxlength="80" aria-label="주소" placeholder="또는 주소 입력" autocomplete="off"><button class="b" type="button" id="geo">찾기</button></div>
+  <div class="hits" id="hits"></div><p id="loc" class="mut" role="status"></p></div>
+ <label>종류<select id="fc"><option>한식</option><option>중식</option><option>일식</option><option>양식</option><option>고기</option><option>분식</option><option>카페</option><option>술집</option><option>기타</option></select></label>
+ <label>추천메뉴 (쉼표로 여러 개)<input id="fm" required maxlength="80" placeholder="예: 순대국밥, 모둠순대" autocomplete="off"></label>
+ <label>한 줄 평 (선택)<input id="fr" maxlength="80" autocomplete="off"></label>
+ <label>네이버 지도 공유 링크 (선택)<input id="fl" maxlength="300" placeholder="붙여넣으면 그 가게로 바로 연결돼요" autocomplete="off"></label>
+ <label>내 닉네임<input id="fw" required maxlength="16" autocomplete="off"></label>
+ <p id="ferr" class="err" role="alert"></p>
+ <div class="act"><button class="b" type="button" id="no">취소</button><button class="b p" id="ok" style="flex:1">올리기</button></div></form></dialog>
+<script>
+'use strict';
+// 네이버 클라우드 Maps의 Client ID. 등록한 Web 서비스 URL(vino94-s.github.io)에서만 동작해요. Client Secret은 절대 넣지 마세요.
+var NAVER_KEY='eozl4lmoze';
+// 게임들과 같은 Realtime Database. 규칙상 열려 있는 rooms/ 아래에 저장해요.
+var FB={apiKey:'AIzaSyCMl9Ukya3XqIV0BHjKTx1mryvUru0kYXA',authDomain:'gostop-7c4a2.firebaseapp.com',databaseURL:'https://gostop-7c4a2-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'gostop-7c4a2',appId:'1:686060440785:web:d5f6445e4bcd2a481b89f0'};
+var FB_V='10.12.2',PATH='rooms/matzip-cheoin/spots',HOME=[37.2350,127.2050];
+
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function load(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no(new Error(src));};document.head.appendChild(s);});}
+function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function put(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+var uid=get('matzip-uid');if(!uid){uid='u'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);put('matzip-uid',uid);}
+
+var map=null,ref=null,D=[],pins={},cat='전체',sel=null,spot=null,picking=false,temp=null,delAsk=false;
+
+/* 남이 저장한 값은 모두 문자열로만 다뤄요 */
+function clean(id,v){
+  if(!v||typeof v!=='object')return null;var x=+v.x,y=+v.y;if(!v.n||!isFinite(x)||!isFinite(y))return null;
+  var S=function(s,n){return String(s==null?'':s).slice(0,n);};
+  return {id:id,n:S(v.n,30),a:S(v.a,100),dong:S(v.dong,20),c:S(v.c,10)||'기타',m:S(v.m,80).split(',').map(function(t){return t.trim();}).filter(Boolean),r:S(v.r,80),w:S(v.w,16),l:okLink(v.l),x:x,y:y,uid:v.uid,ts:+v.ts||0,likes:v.likes&&typeof v.likes==='object'?Object.keys(v.likes):[]};
+}
+/* 공유 글에서 네이버 지도 주소만 꺼내요 */
+function okLink(s){
+  var m=String(s||'').match(/https?:\/\/[^\s<>"']+/);if(!m)return '';
+  try{var u=new URL(m[0]);return /^(naver\.me|map\.naver\.com|m\.place\.naver\.com|place\.naver\.com|pcmap\.place\.naver\.com)$/.test(u.hostname)?'https://'+u.host+u.pathname+u.search:'';}catch(e){return '';}
+}
+function placeUrl(d){return d.l||'https://map.naver.com/p/search/'+encodeURIComponent(((d.dong?'용인 '+d.dong+' ':'용인 처인구 ')+d.n).trim());}
+function shown(){return D.filter(function(d){return cat==='전체'||d.c===cat;});}
+
+function draw(){
+  var cats=['전체'];D.forEach(function(d){if(cats.indexOf(d.c)<0)cats.push(d.c);});if(cats.indexOf(cat)<0)cat='전체';
+  $('chips').innerHTML=D.length?cats.map(function(c){return '<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c)+'</button>';}).join(''):'';
+  $('list').innerHTML=shown().map(function(d){return '<li><button type="button" data-id="'+esc(d.id)+'"><b>'+esc(d.n)+'</b><span>'+esc(d.m.join(', '))+'</span><span class="mut">'+esc(d.w)+' 추천'+(d.likes.length?', 나도 추천 '+d.likes.length:'')+'</span></button></li>';}).join('');
+  drawPins();drawPop();
+}
+function drawPins(){
+  if(!map)return;var keep={};
+  shown().forEach(function(d){
+    keep[d.id]=1;var html='<div class="pin'+(d.id===sel?' on':'')+'">'+esc(d.n)+'</div>',pos=new naver.maps.LatLng(d.y,d.x),k=html+d.x+','+d.y,p=pins[d.id];
+    if(!p){p=pins[d.id]={m:new naver.maps.Marker({map:map,position:pos,title:d.n,icon:{content:html,anchor:new naver.maps.Point(0,0)}})};
+      naver.maps.Event.addListener(p.m,'click',function(){if(!picking)choose(d.id,false);});}
+    else if(p.k!==k){p.m.setPosition(pos);p.m.setIcon({content:html,anchor:new naver.maps.Point(0,0)});}
+    p.m.setZIndex(d.id===sel?100:1);p.k=k;
+  });
+  Object.keys(pins).forEach(function(id){if(!keep[id]){pins[id].m.setMap(null);delete pins[id];}});
+}
+function drawPop(){
+  var d=D.find(function(d){return d.id===sel;});$('pop').hidden=!d||picking;if(!d)return;var me=d.likes.indexOf(uid)>=0;
+  $('pop').innerHTML='<button class="x" type="button" data-a="x" aria-label="닫기">×</button><h2>'+esc(d.n)+'</h2><span class="mut">'+esc(d.c)+(d.a?', '+esc(d.a):'')+'</span>'+
+    '<div><span class="mut">추천메뉴</span><div class="menu">'+d.m.map(function(m){return '<b>'+esc(m)+'</b>';}).join('')+'</div></div>'+(d.r?'<p>'+esc(d.r)+'</p>':'')+
+    '<span class="mut">'+esc(d.w)+' 님이 추천했어요</span><div class="act"><button class="b" type="button" data-a="k" aria-pressed="'+me+'">'+(me?'추천함 ':'나도 추천 ')+d.likes.length+'</button><a href="'+esc(placeUrl(d))+'" target="_blank" rel="noopener">네이버 플레이스 보기</a>'+
+    (d.uid===uid?'<button class="b" type="button" data-a="d">'+(delAsk?'정말 삭제할까요?':'삭제')+'</button>':'')+'</div>';
+}
+function choose(id,move){sel=id;delAsk=false;draw();var d=D.find(function(d){return d.id===id;});if(d&&map&&move){map.setZoom(Math.max(map.getZoom(),15));map.panTo(new naver.maps.LatLng(d.y,d.x));}}
+function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'err':'mut';}
+function count(){say(D.length?'맛집 '+D.length+'곳이 올라와 있어요.':'아직 올라온 맛집이 없어요. 첫 맛집을 올려주세요.');}
+
+/* ---------- 네이버 지도 ---------- */
+function mapFail(t){map=null;$('failmsg').textContent=t;$('fail').hidden=false;$('pick').disabled=$('geo').disabled=true;}
+window.navermap_authFailure=function(){mapFail('네이버 지도 인증에 실패했어요. 네이버 클라우드에 등록한 Client ID와 Web 서비스 URL을 확인해 주세요.');};
+window.matzipMap=function(){
+  if(!$('fail').hidden)return;
+  map=new naver.maps.Map('map',{center:new naver.maps.LatLng(HOME[0],HOME[1]),zoom:14,zoomControl:innerWidth>760,zoomControlOptions:{position:naver.maps.Position.TOP_RIGHT}});
+  naver.maps.Event.addListener(map,'click',function(e){
+    if(!picking){if(sel){sel=null;draw();}return;}
+    setSpot(e.coord.lng(),e.coord.lat(),'','');endPick();reverse(e.coord);
+  });
+  draw();
+};
+function svc(){return window.naver&&naver.maps&&naver.maps.Service;}
+function dongOf(s){var m=String(s||'').match(/\S+(?:동|읍|면)(?=\s|$)/);return m?m[0]:'';}
+function setSpot(x,y,a,dong){
+  spot={x:x,y:y,a:a,dong:dong};$('ferr').textContent='';
+  $('loc').textContent=a?'위치: '+a:'위치를 찍었어요.';
+  if(map){if(temp)temp.setMap(null);temp=new naver.maps.Marker({map:map,position:new naver.maps.LatLng(y,x)});}
+}
+function noSpot(){spot=null;if(temp){temp.setMap(null);temp=null;}$('loc').textContent='';$('hits').innerHTML='';}
+function reverse(c){
+  var s=spot;if(!svc())return;
+  naver.maps.Service.reverseGeocode({coords:c,orders:[naver.maps.Service.OrderType.ADDR,naver.maps.Service.OrderType.ROAD_ADDR].join(',')},function(st,r){
+    if(st!==naver.maps.Service.Status.OK||spot!==s||!r.v2||!r.v2.address)return;
+    var A=r.v2.address,a=A.roadAddress||A.jibunAddress||'';s.a=a;s.dong=dongOf(A.jibunAddress||a);if(a)$('loc').textContent='위치: '+a;
+  });
+}
+function geocode(){
+  var q=$('fa').value.trim();if(!q)return;if(!svc()){$('loc').textContent='주소 찾기를 쓸 수 없어요. 지도에서 찍어주세요.';return;}
+  noSpot();$('loc').textContent='찾는 중이에요.';
+  naver.maps.Service.geocode({query:q},function(st,r){
+    var L=st===naver.maps.Service.Status.OK&&r.v2&&r.v2.addresses||[];
+    if(!L.length){$('loc').textContent='주소를 찾지 못했어요. 가게 이름이 아니라 주소로 찾아야 해요. 모르면 지도에서 찍어주세요.';return;}
+    $('loc').textContent='맞는 주소를 골라주세요.';
+    $('hits').innerHTML='';L.slice(0,4).forEach(function(A){
+      var b=document.createElement('button');b.type='button';b.textContent=A.roadAddress||A.jibunAddress;
+      b.onclick=function(){$('hits').innerHTML='';setSpot(+A.x,+A.y,A.roadAddress||A.jibunAddress,dongOf(A.jibunAddress));if(map)map.setCenter(new naver.maps.LatLng(+A.y,+A.x));};$('hits').appendChild(b);});
+    if(L.length===1)$('hits').firstChild.click();
+  });
+}
+function endPick(){picking=false;$('tip').hidden=true;$('dlg').showModal();drawPop();}
+
+/* ---------- 화면 조작 ---------- */
+$('add').onclick=function(){$('ferr').textContent='';if(!$('fw').value)$('fw').value=get('matzip-nick')||'';if(!picking)$('dlg').showModal();};
+$('no').onclick=function(){$('dlg').close();};
+$('dlg').addEventListener('close',function(){if(!picking&&temp){temp.setMap(null);temp=null;}});
+$('pick').onclick=function(){if(!map)return;picking=true;$('hits').innerHTML='';$('dlg').close();$('tip').hidden=false;drawPop();scrollTo(0,0);};
+$('tipx').onclick=endPick;$('geo').onclick=geocode;
+$('fa').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();geocode();}};
+$('list').onclick=function(e){var b=e.target.closest('[data-id]');if(b&&!picking){choose(b.dataset.id,true);scrollTo(0,0);}};
+$('chips').onclick=function(e){var b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;sel=null;draw();}};
+$('pop').onclick=function(e){
+  var b=e.target.closest('[data-a]'),d=D.find(function(d){return d.id===sel;});if(!b||!d)return;var a=b.dataset.a;
+  if(a==='x'){sel=null;draw();return;}
+  if(!ref)return;var bad=function(){say('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.',1);};
+  if(a==='k')ref.child(d.id+'/likes/'+uid).set(d.likes.indexOf(uid)>=0?null:true).catch(bad);
+  if(a==='d'){if(!delAsk){delAsk=true;drawPop();return;}ref.child(d.id).remove().catch(bad);sel=null;delAsk=false;draw();}
+};
+$('f').onsubmit=function(e){
+  e.preventDefault();var v=function(i){return $(i).value.trim();},m=v('fm').split(',').map(function(s){return s.trim();}).filter(Boolean).join(', '),er='';
+  var link=okLink(v('fl'));
+  if(!v('fn')||!m||!v('fw'))er='식당 이름, 추천메뉴, 닉네임을 적어주세요.';
+  else if(!spot)er='위치를 정해주세요. 주소를 모르면 지도에서 찍기를 눌러주세요.';
+  else if(v('fl')&&!link)er='네이버 지도 링크가 아니에요. 네이버 지도의 공유 버튼으로 복사한 링크를 넣어주세요.';
+  else if(!ref)er='저장 서버에 연결하지 못했어요. 새로고침해 주세요.';
+  $('ferr').textContent=er;if(er)return;
+  put('matzip-nick',v('fw'));$('ok').disabled=true;var n=ref.push();
+  n.set({n:v('fn'),a:spot.a,dong:spot.dong,x:spot.x,y:spot.y,c:v('fc'),m:m,r:v('fr'),l:link,w:v('fw'),uid:uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){
+    var w=v('fw');$('f').reset();$('fw').value=w;noSpot();$('dlg').close();cat='전체';choose(n.key,true);scrollTo(0,0);
+  }).catch(function(){$('ferr').textContent='저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';}).then(function(){$('ok').disabled=false;});
+};
+
+/* ---------- 시작 ---------- */
+load('https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+NAVER_KEY+'&submodules=geocoder&callback=matzipMap').catch(function(){mapFail('인터넷 연결을 확인하고 새로고침해 주세요.');});
+load('https://www.gstatic.com/firebasejs/'+FB_V+'/firebase-app-compat.js').then(function(){return load('https://www.gstatic.com/firebasejs/'+FB_V+'/firebase-database-compat.js');}).then(function(){
+  firebase.initializeApp(FB);ref=firebase.database().ref(PATH);
+  ref.on('value',function(s){
+    D=[];s.forEach(function(c){var d=clean(c.key,c.val());if(d)D.push(d);});D.sort(function(a,b){return b.ts-a.ts;});
+    if(sel&&!D.some(function(d){return d.id===sel;}))sel=null;count();draw();
+  },function(){say('맛집을 불러올 권한이 없어요.',1);});
+}).catch(function(){say('맛집을 불러오지 못했어요. 새로고침해 주세요.',1);});
+</script></body></html>

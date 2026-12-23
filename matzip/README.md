@@ -1,0 +1,9 @@
+# 처인구 맛집 지도
+
+용인시 처인구 네이버 지도 위에 모임 사람들이 추천맛집과 추천메뉴를 올리는 페이지예요.
+
+- 주소: https://vino94-s.github.io/vino_is_best/matzip/
+- 지도: 네이버 클라우드 Maps (Dynamic Map, Geocoding, Reverse Geocoding). Web 서비스 URL은 `http://vino94-s.github.io`. Client Secret은 저장소에 올리지 않아요.
+- 저장: 게임들과 같은 Firebase Realtime Database의 `rooms/matzip-cheoin/spots`. 규칙은 바꿀 필요 없어요.
+- 로그인이 없어서 삭제 버튼은 올린 기기에서만 보여요. 화면에서만 막는 것이라 서버 권한은 아니에요.
+- 네이버 플레이스 버튼은 공유 링크가 있으면 그 가게로, 없으면 `용인 + 동 + 가게 이름` 검색으로 열려요.
