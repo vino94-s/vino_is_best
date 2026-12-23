@@ -1,4 +1,4 @@
-// 처인구 맛집 지도: 가게 이름 검색 (Google Apps Script)
+// 용수사 맛집 지도: 가게 이름 검색 (Google Apps Script)
 // 스크립트 속성에 NAVER_ID, NAVER_SECRET 을 넣어주세요. 코드에는 적지 마세요.
 function doGet(e) {
   var out = function (o) {
