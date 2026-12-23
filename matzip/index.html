@@ -22,6 +22,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .pin.on{background:var(--mark);color:#2B2300}
 .tip{position:absolute;z-index:110;left:12px;right:12px;top:12px;background:var(--mark);color:#2B2300;border-radius:12px;padding:8px 8px 8px 14px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 2px 8px #0004}
 .tip .b{background:#fff;color:#17202A;border-color:#fff}
+.note{position:absolute;z-index:109;left:12px;right:12px;top:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;background:#17202A;color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;text-align:center;box-shadow:0 4px 16px #0006}
 .fail{position:absolute;inset:0;z-index:105;display:grid;place-content:center;gap:8px;text-align:center;padding:24px;background:var(--bg)}
 .pop{position:absolute;z-index:108;left:12px;bottom:12px;width:min(370px,calc(100% - 24px));background:var(--sf);border-radius:16px;padding:18px;display:grid;gap:10px;box-shadow:0 8px 28px #0005;max-height:calc(100% - 24px);overflow:auto}
 .pop h2{font-size:22px;padding-right:44px}.x{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;font-size:24px}
@@ -42,6 +43,7 @@ form input,form select{width:100%;min-height:46px;padding:9px 12px;border:1.5px 
  <div class="pane"><div id="map"></div>
   <div class="fail" id="fail" hidden><h2 style="font-size:20px">지도를 불러오지 못했어요</h2><p class="mut" id="failmsg"></p></div>
   <div class="tip" id="tip" hidden><span>가게 자리를 지도에서 눌러주세요</span><button class="b" id="tipx" type="button">취소</button></div>
+  <div class="note" id="note" role="status" hidden></div>
   <div class="pop" id="pop" hidden></div>
  </div>
  <aside class="side"><div class="chips" id="chips"></div><p class="mut" id="msg" role="status">맛집을 불러오는 중이에요.</p><ul class="list" id="list"></ul></aside>
@@ -120,6 +122,17 @@ function choose(id,move){sel=id;delAsk=false;draw();var d=D.find(function(d){ret
 function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'err':'mut';}
 function count(){say(D.length?'맛집 '+D.length+'곳이 올라와 있어요.':'아직 올라온 맛집이 없어요. 첫 맛집을 올려주세요.');}
 
+/* ---------- 중복 확인: 이름이 같고 150m 안이거나, 한쪽 이름이 다른 쪽에 들어 있고 40m 안이면 같은 가게로 봐요(먼 지점은 다른 가게) ---------- */
+function key(s){return String(s).toLowerCase().replace(/[^0-9a-z가-힣]/g,'');}
+function dist(a,b){var k=Math.PI/180,x=(a.x-b.x)*k*Math.cos((a.y+b.y)/2*k),y=(a.y-b.y)*k;return Math.sqrt(x*x+y*y)*6371000;}
+function dupOf(n,sp){
+  var k=key(n);if(!k||!sp)return null;var L=D.filter(function(d){
+    var j=key(d.n),m=dist(d,sp);return j===k?m<=150:Math.min(j.length,k.length)>=2&&(j.indexOf(k)>=0||k.indexOf(j)>=0)&&m<=40;});
+  L.sort(function(a,b){return (key(b.n)===k)-(key(a.n)===k)||a.ts-b.ts;});return L[0]||null;
+}
+var noteT=0;
+function note(t){$('note').textContent=t;$('note').hidden=false;clearTimeout(noteT);noteT=setTimeout(function(){$('note').hidden=true;},6000);}
+
 /* ---------- 네이버 지도 ---------- */
 function mapFail(t){map=null;$('failmsg').textContent=t;$('fail').hidden=false;$('pick').disabled=$('geo').disabled=true;}
 window.navermap_authFailure=function(){mapFail('네이버 지도 인증에 실패했어요. 네이버 클라우드에 등록한 Client ID와 Web 서비스 URL을 확인해 주세요.');};
@@ -170,7 +183,7 @@ function find(){
     $('fmsg').textContent=L.length?'맞는 가게를 골라주세요.':'검색된 가게가 없어요. 아래에서 위치를 직접 정해주세요.';
     L.forEach(function(i){
       var b=document.createElement('button'),t=document.createElement('b'),a=document.createElement('span');b.type='button';t.textContent=i.n;a.className='mut';a.style.display='block';a.textContent=i.a;b.append(t,a);
-      b.onclick=function(){$('fn').value=String(i.n).slice(0,30);$('fc').value=catOf(String(i.c));$('found').innerHTML='';$('hits').innerHTML='';$('fmsg').textContent='위치와 네이버 플레이스를 자동으로 연결했어요. 추천메뉴를 적어주세요.';setSpot(+i.x,+i.y,String(i.a),dongOf(i.j||i.a));if(map)map.setCenter(new naver.maps.LatLng(+i.y,+i.x));$('fm').focus();};
+      b.onclick=function(){$('fn').value=String(i.n).slice(0,30);$('fc').value=catOf(String(i.c));$('found').innerHTML='';$('hits').innerHTML='';$('fmsg').textContent='위치와 네이버 플레이스를 자동으로 연결했어요. 추천메뉴를 적어주세요.';setSpot(+i.x,+i.y,String(i.a),dongOf(i.j||i.a));var du=dupOf(i.n,spot);if(du)$('fmsg').textContent='※'+du.w+'님이 이미 추천했어요! 올리면 나도 추천에 1이 더해져요.';if(map)map.setCenter(new naver.maps.LatLng(+i.y,+i.x));$('fm').focus();};
       $('found').appendChild(b);});
   }).catch(function(){if(n===fseq)$('fmsg').textContent='지금은 검색이 안 돼요. 아래에서 위치를 직접 정해주세요.';});
 }
@@ -200,10 +213,13 @@ $('f').onsubmit=function(e){
   else if(!spot)er='위치를 정해주세요. 주소를 모르면 지도에서 찍기를 눌러주세요.';
   else if(!ref)er='저장 서버에 연결하지 못했어요. 새로고침해 주세요.';
   $('ferr').textContent=er;if(er)return;
-  put('matzip-nick',v('fw'));$('ok').disabled=true;var n=ref.push();
-  n.set({n:v('fn'),a:spot.a,dong:spot.dong,x:spot.x,y:spot.y,c:v('fc'),m:m,r:v('fr'),w:v('fw'),uid:uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){
-    var w=v('fw');$('f').reset();$('fw').value=w;noSpot();$('dlg').close();cat='전체';choose(n.key,true);scrollTo(0,0);
-  }).catch(function(){$('ferr').textContent='저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';}).then(function(){$('ok').disabled=false;});
+  put('matzip-nick',v('fw'));$('ok').disabled=true;
+  var done=function(id){var w=v('fw');$('f').reset();$('fw').value=w;noSpot();$('dlg').close();cat='전체';choose(id,true);scrollTo(0,0);};
+  var fail=function(){$('ferr').textContent='저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';},free=function(){$('ok').disabled=false;};
+  var du=dupOf(v('fn'),spot);
+  if(du){ref.child(du.id+'/likes/'+uid).set(true).then(function(){done(du.id);note('※'+du.w+'님이 이미 추천했어요!');}).catch(fail).then(free);return;}
+  var n=ref.push();
+  n.set({n:v('fn'),a:spot.a,dong:spot.dong,x:spot.x,y:spot.y,c:v('fc'),m:m,r:v('fr'),w:v('fw'),uid:uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){done(n.key);}).catch(fail).then(free);
 };
 
 /* ---------- 시작 ---------- */
