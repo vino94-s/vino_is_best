@@ -12,10 +12,14 @@ function doGet(e) {
     var hit = cache.get(key);
     if (hit) return out(JSON.parse(hit));
     var props = PropertiesService.getScriptProperties();
+    var id = String(props.getProperty('NAVER_ID') || '').trim();
+    var secret = String(props.getProperty('NAVER_SECRET') || '').trim();
+    if (!id) return out({ error: 'NAVER_ID 속성이 비어 있어요' });
+    if (!secret) return out({ error: 'NAVER_SECRET 속성이 비어 있어요' });
     var query = /용인|처인/.test(q) ? q : '용인 처인구 ' + q;
     var res = UrlFetchApp.fetch(
       'https://naverapihub.apigw.ntruss.com/search/v1/local?display=5&start=1&format=json&query=' + encodeURIComponent(query),
-      { headers: { 'X-NCP-APIGW-API-KEY-ID': props.getProperty('NAVER_ID'), 'X-NCP-APIGW-API-KEY': props.getProperty('NAVER_SECRET') }, muteHttpExceptions: true });
+      { headers: { 'X-NCP-APIGW-API-KEY-ID': id, 'X-NCP-APIGW-API-KEY': secret }, muteHttpExceptions: true });
     if (res.getResponseCode() !== 200) return out({ error: 'naver ' + res.getResponseCode() });
     var text = function (s) {
       return String(s || '').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -27,6 +31,13 @@ function doGet(e) {
     cache.put(key, JSON.stringify(data), 21600);
     return out(data);
   } catch (err) {
-    return out({ error: 'failed' });
+    // 오류 원문에는 키가 섞일 수 있어서 종류만 알려줘요
+    var m = String(err && err.message);
+    return out({ error: /permission|authoriz|권한|승인/i.test(m) ? '외부 연결 권한 승인이 필요해요' : /header|헤더/i.test(m) ? '키 값에 잘못된 글자가 있어요' : '스크립트 실행 오류' });
   }
+}
+
+// 편집기에서 이 함수를 골라 [실행]하면 권한 승인 창이 뜨고, 아래 실행 로그에 결과가 나와요.
+function test() {
+  Logger.log(doGet({ parameter: { q: '국밥' } }).getContent());
 }
