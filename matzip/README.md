@@ -7,3 +7,4 @@
 - 저장: 게임들과 같은 Firebase Realtime Database의 `rooms/matzip-cheoin/spots`. 규칙은 바꿀 필요 없어요.
 - 로그인이 없어서 삭제 버튼은 올린 기기에서만 보여요. 화면에서만 막는 것이라 서버 권한은 아니에요.
 - 네이버 플레이스 버튼은 공유 링크가 있으면 그 가게로, 없으면 `용인 + 동 + 가게 이름` 검색으로 열려요.
+- 가게 이름 검색: 네이버 지역 검색(NAVER API HUB)을 `search.gs`(Google Apps Script 웹앱)가 대신 불러와요. 배포 주소를 `index.html`의 `SEARCH_URL`에 넣으면 검색 버튼이 보여요. 키는 Apps Script의 스크립트 속성에만 저장해요.

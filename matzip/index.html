@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .app{height:100dvh;min-height:540px;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}
 .bar{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--sf);border-bottom:1px solid var(--line)}
 .bar h1{font-size:21px;margin-right:auto}
-.pane{position:relative;overflow:hidden;background:#e9e6db}#map{position:absolute;inset:0;color:#17202A}
+.pane{position:relative;overflow:hidden;background:#e9e6db}#map{width:100%;height:100%;color:#17202A}
 .pin{position:absolute;transform:translate(-50%,-100%);margin-top:-8px;border:2px solid #fff;background:var(--hot);color:#fff;border-radius:999px;padding:6px 13px;font:600 14px/1.4 "IBM Plex Sans KR",sans-serif;white-space:nowrap;box-shadow:0 3px 8px #0005;cursor:pointer}
 .pin::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
 .pin.on{background:var(--mark);color:#2B2300}
@@ -47,7 +47,8 @@ form input,form select{width:100%;min-height:46px;padding:9px 12px;border:1.5px 
  <aside class="side"><div class="chips" id="chips"></div><p class="mut" id="msg" role="status">맛집을 불러오는 중이에요.</p><ul class="list" id="list"></ul></aside>
 </div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 id="dt" style="font-size:22px">맛집 올리기</h2>
- <label>식당 이름<input id="fn" required maxlength="30" autocomplete="off"></label>
+ <div class="fld"><label for="fn">식당 이름</label><div class="row"><input id="fn" required maxlength="30" autocomplete="off"><button class="b p" type="button" id="find" hidden>검색</button></div>
+  <div class="hits" id="found"></div><p id="fmsg" class="mut" role="status" style="font-weight:400"></p></div>
  <div class="locbox"><div class="fld"><span>위치</span><span class="mut">주소를 모르면 지도에서 가게 자리를 찍어주세요.</span></div>
   <button class="b p" type="button" id="pick">지도에서 찍기</button>
   <div class="row"><input id="fa" maxlength="80" aria-label="주소" placeholder="또는 주소 입력" autocomplete="off"><button class="b" type="button" id="geo">찾기</button></div>
@@ -65,6 +66,8 @@ form input,form select{width:100%;min-height:46px;padding:9px 12px;border:1.5px 
 var NAVER_KEY='eozl4lmoze';
 // 게임들과 같은 Realtime Database. 규칙상 열려 있는 rooms/ 아래에 저장해요.
 var FB={apiKey:'AIzaSyCMl9Ukya3XqIV0BHjKTx1mryvUru0kYXA',authDomain:'gostop-7c4a2.firebaseapp.com',databaseURL:'https://gostop-7c4a2-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'gostop-7c4a2',appId:'1:686060440785:web:d5f6445e4bcd2a481b89f0'};
+// 가게 이름 검색용 Google Apps Script 웹앱 주소(search.gs 배포 주소). 비어 있으면 검색 버튼이 숨겨져요.
+var SEARCH_URL='';
 var FB_V='10.12.2',PATH='rooms/matzip-cheoin/spots',HOME=[37.2350,127.2050];
 
 function $(i){return document.getElementById(i);}
@@ -137,7 +140,7 @@ function setSpot(x,y,a,dong){
   $('loc').textContent=a?'위치: '+a:'위치를 찍었어요.';
   if(map){if(temp)temp.setMap(null);temp=new naver.maps.Marker({map:map,position:new naver.maps.LatLng(y,x)});}
 }
-function noSpot(){spot=null;if(temp){temp.setMap(null);temp=null;}$('loc').textContent='';$('hits').innerHTML='';}
+function noSpot(){spot=null;$('found').innerHTML='';$('fmsg').textContent='';if(temp){temp.setMap(null);temp=null;}$('loc').textContent='';$('hits').innerHTML='';}
 function reverse(c){
   var s=spot;if(!svc())return;
   naver.maps.Service.reverseGeocode({coords:c,orders:[naver.maps.Service.OrderType.ADDR,naver.maps.Service.OrderType.ROAD_ADDR].join(',')},function(st,r){
@@ -158,6 +161,22 @@ function geocode(){
     if(L.length===1)$('hits').firstChild.click();
   });
 }
+/* 가게 이름 검색: 네이버 지역 검색을 Apps Script가 대신 불러와요 (Client Secret을 숨기려고) */
+var fseq=0;
+function catOf(c){var m=[[/카페|디저트|베이커리/,'카페'],[/술집|주점|호프|이자카야|와인|포차/,'술집'],[/육류|고기|갈비|삼겹/,'고기'],[/분식/,'분식'],[/중식|중국/,'중식'],[/일식|초밥|돈가스|일본/,'일식'],[/양식|이탈리|피자|햄버거|스테이크/,'양식'],[/한식|국밥|국수|냉면|해장국/,'한식']];for(var i=0;i<m.length;i++)if(m[i][0].test(c))return m[i][1];return '기타';}
+function find(){
+  var q=$('fn').value.trim(),n=++fseq;$('found').innerHTML='';if(!SEARCH_URL||!q)return;$('fmsg').textContent='찾는 중이에요.';
+  fetch(SEARCH_URL+'?q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(j){
+    if(n!==fseq)return;if(j.error)throw new Error(j.error);var L=(j.items||[]).filter(function(i){return isFinite(+i.x)&&isFinite(+i.y);});
+    $('fmsg').textContent=L.length?'맞는 가게를 골라주세요.':'검색된 가게가 없어요. 아래에서 위치를 직접 정해주세요.';
+    L.forEach(function(i){
+      var b=document.createElement('button'),t=document.createElement('b'),a=document.createElement('span');b.type='button';t.textContent=i.n;a.className='mut';a.style.display='block';a.textContent=i.a;b.append(t,a);
+      b.onclick=function(){$('fn').value=String(i.n).slice(0,30);$('fc').value=catOf(String(i.c));$('found').innerHTML='';$('hits').innerHTML='';$('fmsg').textContent='가게 정보를 가져왔어요. 추천메뉴를 적어주세요.';setSpot(+i.x,+i.y,String(i.a),dongOf(i.j||i.a));if(map)map.setCenter(new naver.maps.LatLng(+i.y,+i.x));$('fm').focus();};
+      $('found').appendChild(b);});
+  }).catch(function(){if(n===fseq)$('fmsg').textContent='지금은 검색이 안 돼요. 아래에서 위치를 직접 정해주세요.';});
+}
+$('find').hidden=!SEARCH_URL;$('find').onclick=find;
+$('fn').onkeydown=function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();find();}};
 function endPick(){picking=false;$('tip').hidden=true;$('dlg').showModal();drawPop();}
 
 /* ---------- 화면 조작 ---------- */
@@ -191,6 +210,7 @@ $('f').onsubmit=function(e){
 };
 
 /* ---------- 시작 ---------- */
+setTimeout(function(){if(!map&&$('fail').hidden)mapFail('네이버 지도가 응답하지 않아요. 새로고침해 주세요.');},15000);
 load('https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+NAVER_KEY+'&submodules=geocoder&callback=matzipMap').catch(function(){mapFail('인터넷 연결을 확인하고 새로고침해 주세요.');});
 load('https://www.gstatic.com/firebasejs/'+FB_V+'/firebase-app-compat.js').then(function(){return load('https://www.gstatic.com/firebasejs/'+FB_V+'/firebase-database-compat.js');}).then(function(){
   firebase.initializeApp(FB);ref=firebase.database().ref(PATH);
