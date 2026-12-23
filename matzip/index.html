@@ -163,7 +163,7 @@ function geocode(){
 }
 /* 가게 이름 검색: 네이버 지역 검색을 Apps Script가 대신 불러와요 (Client Secret을 숨기려고) */
 var fseq=0;
-function catOf(c){var m=[[/카페|디저트|베이커리/,'카페'],[/술집|주점|호프|이자카야|와인|포차/,'술집'],[/육류|고기|갈비|삼겹/,'고기'],[/분식/,'분식'],[/중식|중국/,'중식'],[/일식|초밥|돈가스|일본/,'일식'],[/양식|이탈리|피자|햄버거|스테이크/,'양식'],[/한식|국밥|국수|냉면|해장국/,'한식']];for(var i=0;i<m.length;i++)if(m[i][0].test(c))return m[i][1];return '기타';}
+function catOf(c){var m=[[/카페|디저트|베이커리/,'카페'],[/술집|주점|호프|이자카야|와인|포차/,'술집'],[/국밥|순대,|순댓국|해장국|곰탕|설렁탕/,'한식'],[/육류|고기|갈비|삼겹/,'고기'],[/분식/,'분식'],[/중식|중국/,'중식'],[/일식|초밥|돈가스|일본/,'일식'],[/양식|이탈리|피자|햄버거|스테이크/,'양식'],[/한식|국밥|국수|냉면|해장국/,'한식']];for(var i=0;i<m.length;i++)if(m[i][0].test(c))return m[i][1];return '기타';}
 function find(){
   var q=$('fn').value.trim(),n=++fseq;$('found').innerHTML='';if(!SEARCH_URL||!q)return;$('fmsg').textContent='찾는 중이에요.';
   fetch(SEARCH_URL+'?q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(j){
