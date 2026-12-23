@@ -56,7 +56,6 @@ form input,form select{width:100%;min-height:46px;padding:9px 12px;border:1.5px 
  <label>종류<select id="fc"><option>한식</option><option>중식</option><option>일식</option><option>양식</option><option>고기</option><option>분식</option><option>카페</option><option>술집</option><option>기타</option></select></label>
  <label>추천메뉴 (쉼표로 여러 개)<input id="fm" required maxlength="80" placeholder="예: 순대국밥, 모둠순대" autocomplete="off"></label>
  <label>한 줄 평 (선택)<input id="fr" maxlength="80" autocomplete="off"></label>
- <label>네이버 지도 공유 링크 (선택)<input id="fl" maxlength="300" placeholder="붙여넣으면 그 가게로 바로 연결돼요" autocomplete="off"></label>
  <label>내 닉네임<input id="fw" required maxlength="16" autocomplete="off"></label>
  <p id="ferr" class="err" role="alert"></p>
  <div class="act"><button class="b" type="button" id="no">취소</button><button class="b p" id="ok" style="flex:1">올리기</button></div></form></dialog>
@@ -171,7 +170,7 @@ function find(){
     $('fmsg').textContent=L.length?'맞는 가게를 골라주세요.':'검색된 가게가 없어요. 아래에서 위치를 직접 정해주세요.';
     L.forEach(function(i){
       var b=document.createElement('button'),t=document.createElement('b'),a=document.createElement('span');b.type='button';t.textContent=i.n;a.className='mut';a.style.display='block';a.textContent=i.a;b.append(t,a);
-      b.onclick=function(){$('fn').value=String(i.n).slice(0,30);$('fc').value=catOf(String(i.c));$('found').innerHTML='';$('hits').innerHTML='';$('fmsg').textContent='가게 정보를 가져왔어요. 추천메뉴를 적어주세요.';setSpot(+i.x,+i.y,String(i.a),dongOf(i.j||i.a));if(map)map.setCenter(new naver.maps.LatLng(+i.y,+i.x));$('fm').focus();};
+      b.onclick=function(){$('fn').value=String(i.n).slice(0,30);$('fc').value=catOf(String(i.c));$('found').innerHTML='';$('hits').innerHTML='';$('fmsg').textContent='위치와 네이버 플레이스를 자동으로 연결했어요. 추천메뉴를 적어주세요.';setSpot(+i.x,+i.y,String(i.a),dongOf(i.j||i.a));if(map)map.setCenter(new naver.maps.LatLng(+i.y,+i.x));$('fm').focus();};
       $('found').appendChild(b);});
   }).catch(function(){if(n===fseq)$('fmsg').textContent='지금은 검색이 안 돼요. 아래에서 위치를 직접 정해주세요.';});
 }
@@ -197,14 +196,12 @@ $('pop').onclick=function(e){
 };
 $('f').onsubmit=function(e){
   e.preventDefault();var v=function(i){return $(i).value.trim();},m=v('fm').split(',').map(function(s){return s.trim();}).filter(Boolean).join(', '),er='';
-  var link=okLink(v('fl'));
   if(!v('fn')||!m||!v('fw'))er='식당 이름, 추천메뉴, 닉네임을 적어주세요.';
   else if(!spot)er='위치를 정해주세요. 주소를 모르면 지도에서 찍기를 눌러주세요.';
-  else if(v('fl')&&!link)er='네이버 지도 링크가 아니에요. 네이버 지도의 공유 버튼으로 복사한 링크를 넣어주세요.';
   else if(!ref)er='저장 서버에 연결하지 못했어요. 새로고침해 주세요.';
   $('ferr').textContent=er;if(er)return;
   put('matzip-nick',v('fw'));$('ok').disabled=true;var n=ref.push();
-  n.set({n:v('fn'),a:spot.a,dong:spot.dong,x:spot.x,y:spot.y,c:v('fc'),m:m,r:v('fr'),l:link,w:v('fw'),uid:uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){
+  n.set({n:v('fn'),a:spot.a,dong:spot.dong,x:spot.x,y:spot.y,c:v('fc'),m:m,r:v('fr'),w:v('fw'),uid:uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){
     var w=v('fw');$('f').reset();$('fw').value=w;noSpot();$('dlg').close();cat='전체';choose(n.key,true);scrollTo(0,0);
   }).catch(function(){$('ferr').textContent='저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';}).then(function(){$('ok').disabled=false;});
 };
