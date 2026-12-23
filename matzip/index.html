@@ -47,9 +47,9 @@ form input,form select{width:100%;min-height:46px;padding:9px 12px;border:1.5px 
  <aside class="side"><div class="chips" id="chips"></div><p class="mut" id="msg" role="status">맛집을 불러오는 중이에요.</p><ul class="list" id="list"></ul></aside>
 </div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 id="dt" style="font-size:22px">맛집 올리기</h2>
- <div class="fld"><label for="fn">식당 이름</label><div class="row"><input id="fn" required maxlength="30" autocomplete="off"><button class="b p" type="button" id="find" hidden>검색</button></div>
+ <div class="fld"><label for="fn">식당 이름</label><div class="row"><input id="fn" required maxlength="30" autocomplete="off" placeholder="예: 역북 국밥"><button class="b p" type="button" id="find" hidden>검색</button></div>
   <div class="hits" id="found"></div><p id="fmsg" class="mut" role="status" style="font-weight:400"></p></div>
- <div class="locbox"><div class="fld"><span>위치</span><span class="mut">주소를 모르면 지도에서 가게 자리를 찍어주세요.</span></div>
+ <div class="locbox"><div class="fld"><span>위치</span><span class="mut">위에서 검색해 고르면 자동으로 정해져요. 검색에 없으면 지도에서 찍거나 주소로 찾아주세요.</span></div>
   <button class="b p" type="button" id="pick">지도에서 찍기</button>
   <div class="row"><input id="fa" maxlength="80" aria-label="주소" placeholder="또는 주소 입력" autocomplete="off"><button class="b" type="button" id="geo">찾기</button></div>
   <div class="hits" id="hits"></div><p id="loc" class="mut" role="status"></p></div>
@@ -67,7 +67,7 @@ var NAVER_KEY='eozl4lmoze';
 // 게임들과 같은 Realtime Database. 규칙상 열려 있는 rooms/ 아래에 저장해요.
 var FB={apiKey:'AIzaSyCMl9Ukya3XqIV0BHjKTx1mryvUru0kYXA',authDomain:'gostop-7c4a2.firebaseapp.com',databaseURL:'https://gostop-7c4a2-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'gostop-7c4a2',appId:'1:686060440785:web:d5f6445e4bcd2a481b89f0'};
 // 가게 이름 검색용 Google Apps Script 웹앱 주소(search.gs 배포 주소). 비어 있으면 검색 버튼이 숨겨져요.
-var SEARCH_URL='';
+var SEARCH_URL='https://script.google.com/macros/s/AKfycbx_zq1hji7N2kwwiS8hO5Y57--hOLHxaDwLXR25qzsJys3ROxy1A0zAmXc39hXP84GB/exec';
 var FB_V='10.12.2',PATH='rooms/matzip-cheoin/spots',HOME=[37.2350,127.2050];
 
 function $(i){return document.getElementById(i);}
