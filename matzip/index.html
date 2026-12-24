@@ -17,8 +17,11 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .bar{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--sf);border-bottom:1px solid var(--line)}
 .bar h1{font-size:21px;margin-right:auto}
 .find{position:relative;flex:0 1 320px}.find input{width:100%;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-size:16px}
+.fil{display:flex;gap:8px}.fil select{min-height:44px;width:128px;padding:8px 6px 8px 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-size:16px;text-overflow:ellipsis}.fil select.set{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}.fil .b{padding:9px 12px}
+.bar{flex-wrap:wrap}
+.top{display:flex;gap:4px 10px;align-items:baseline;justify-content:space-between}.top b{flex:1 1 auto}.at{flex:0 0 auto;max-width:55%;color:var(--acc);font-size:14px;font-weight:600}
 .drop{display:none}
-@media(max-width:760px){.bar{flex-wrap:wrap}.find{order:3;flex:1 0 100%}
+@media(max-width:760px){.find{order:3;flex:1 0 100%}.fil{order:4;flex:1 0 100%}.fil select{flex:1 1 0;width:0}
 .drop:not([hidden]){display:grid;position:absolute;z-index:120;left:0;right:0;top:calc(100% + 6px);max-height:46svh;overflow:auto;background:var(--sf);border:1px solid var(--line);border-radius:13px;box-shadow:0 8px 24px #0004;padding:6px}
 .drop button{border:0;background:none;text-align:left;padding:9px 12px;min-height:44px;border-radius:9px}.drop span{display:block}.drop p{padding:10px 12px}}
 .pane{position:relative;overflow:hidden;background:#e9e6db}#map{width:100%;height:100%;color:#17202A}
@@ -34,24 +37,23 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .menu{display:flex;flex-wrap:wrap;gap:6px}.menu b{background:var(--mark);color:#2B2300;border-radius:8px;padding:4px 10px;font-weight:600;font-size:15px}
 .act{display:flex;flex-wrap:wrap;gap:8px}.act a{background:var(--acc);color:var(--on);text-decoration:none;border-radius:11px;padding:10px 16px;font-weight:600;flex:1 0 auto;text-align:center;white-space:nowrap}
 .side{border-left:1px solid var(--line);overflow:auto;padding:14px;display:grid;gap:10px;align-content:start}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--sf);font-size:14px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.list button{width:100%;text-align:left;background:var(--sf);border:1px solid var(--line);border-radius:13px;padding:13px 16px;display:grid;gap:2px}
 dialog{border:0;border-radius:18px;background:var(--sf);color:var(--ink);width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:20px}dialog::backdrop{background:#0008}
 form{display:grid;gap:12px}label,.fld{display:grid;gap:4px;font-weight:600;font-size:14px}
 form input,form select{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400;font-size:16px}
 .row{display:flex;gap:8px}.row input{flex:1}.locbox{border:1.5px solid var(--line);border-radius:13px;padding:12px;display:grid;gap:9px}.locbox .mut{font-weight:400}
 .hits{display:grid;gap:6px}.hits button{text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:15px}
-@media(max-width:760px){.app{height:auto;grid-template:auto 66svh auto/minmax(0,1fr)}.side{border:0}}
+@media(max-width:760px){.app{height:auto;grid-template:auto 48svh auto/minmax(0,1fr)}.side{border:0}}
 </style></head><body>
 <div class="app">
- <div class="bar"><h1>용수사 맛집 지도</h1><div class="find" role="search"><input id="q" type="search" maxlength="30" autocomplete="off" enterkeyhint="search" placeholder="식당 이름이나 동네 검색" aria-label="식당 이름이나 동네 검색"><div class="drop" id="drop" hidden></div></div><button class="b p" id="add" type="button">+ 맛집 올리기</button></div>
+ <div class="bar"><h1>용수사 맛집 지도</h1><div class="find" role="search"><input id="q" type="search" maxlength="30" autocomplete="off" enterkeyhint="search" placeholder="식당 이름이나 동네 검색" aria-label="식당 이름이나 동네 검색"><div class="drop" id="drop" hidden></div></div><div class="fil" role="group" aria-label="필터"><select id="fsi" aria-label="지역(시)"></select><select id="fgu" aria-label="지역(구·동)"></select><select id="fcat" aria-label="카테고리"></select><button class="b" id="freset" type="button" hidden>초기화</button></div><button class="b p" id="add" type="button">+ 맛집 올리기</button></div>
  <div class="pane"><div id="map"></div>
   <div class="fail" id="fail" hidden><h2 style="font-size:20px">지도를 불러오지 못했어요</h2><p class="mut" id="failmsg"></p></div>
   <div class="tip" id="tip" hidden><span>가게 자리를 지도에서 눌러주세요</span><button class="b" id="tipx" type="button">취소</button></div>
   <div class="note" id="note" role="status" hidden></div>
   <div class="pop" id="pop" hidden></div>
  </div>
- <aside class="side"><div class="chips" id="chips"></div><p class="mut" id="msg" role="status">맛집을 불러오는 중이에요.</p><ul class="list" id="list"></ul></aside>
+ <aside class="side"><p class="mut" id="msg" role="status">맛집을 불러오는 중이에요.</p><ul class="list" id="list"></ul></aside>
 </div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 id="dt" style="font-size:22px">맛집 올리기</h2>
  <div class="fld"><label for="fn">식당 이름</label><div class="row"><input id="fn" required maxlength="30" autocomplete="off" placeholder="예: 역북 국밥"><button class="b p" type="button" id="find" hidden>검색</button></div>
@@ -104,15 +106,48 @@ function match(d){
   var A=(d.a+' '+d.dong+' '+d.j+' '+(areas[d.id]||'')).split(/\s+/).map(key);
   return w.every(function(t){return n.indexOf(t)>=0||A.some(function(x){return x.indexOf(t)>=0;});});
 }
-function shown(){return D.filter(function(d){return (cat==='전체'||d.c===cat)&&match(d);});}
-function areaOf(d){return (d.j||areas[d.id]||d.a).split(/\s+/).filter(function(x){return /[가-힣](동|읍|면|리)$/.test(x);}).join(' ')||d.a;}
+/* ---------- 지역: 저장된 주소에서 시, 구, 동(읍·면)을 읽어요. 새로 올라오는 곳도 자동으로 적용돼요 ---------- */
+function cut(x){var y=x.replace(/\d*(동|읍|면)$/,'');return y.length>=2&&y!=='이동'?y:x;}
+function loc(d){
+  var jb=d.j||areas[d.id]||'',T=(jb||d.a).split(/\s+/),o={si:'',gu:'',dong:''},i,t;
+  for(i=0;i<T.length;i++){t=T[i];
+    if(!o.si&&/^(서울|부산|대구|인천|광주|대전|울산|세종)(특별시|광역시|특별자치시)?$/.test(t)){o.si=t.slice(0,2);continue;}
+    if(!o.si&&!o.gu&&/^[가-힣]{1,4}[시군]$/.test(t)){o.si=t;continue;}
+    if(!o.gu&&!o.dong&&/^[가-힣]{1,4}구$/.test(t)){o.gu=t;continue;}
+    if(!o.dong&&(o.si||o.gu)&&(jb?/^[가-힣]+\d*(동|읍|면|가)$/:/^[가-힣]+(읍|면)$/).test(t)){o.dong=t;break;}
+    if(/(로|길)\d*$/.test(t)||/^\d/.test(t))break;}
+  if(!o.dong)o.dong=d.dong||'';if(!o.si&&/^(처인|기흥|수지)구$/.test(o.gu))o.si='용인시';
+  o.dong=o.dong?cut(o.dong):'';return o;
+}
+function areaOf(d){var o=loc(d);return [o.si==='용인시'&&o.gu?'':o.gu?o.si.replace(/시$/,''):o.si,o.gu,o.dong].filter(Boolean).join(' ')||'위치 확인 중';}
+var fsi='',fgu='';
+function inArea(d){if(!fsi&&!fgu)return true;var o=loc(d);if(fsi&&o.si!==fsi)return false;if(!fgu)return true;var k=fgu.split('|');return o.si===k[0]&&o.gu===k[1]&&(!k[2]||o.dong===k[2]);}
+function filtered(){return !!(fsi||fgu||cat!=='전체');}
+function clearF(){fsi=fgu='';cat='전체';}
+function html(el,h){if(el._h!==h){el.innerHTML=h;el._h=h;}} // 바뀐 때만 다시 그려서 열어 둔 목록이 닫히지 않게
+function drawFilters(){
+  var si={},gu={},ct={},ko=function(a,b){return a.localeCompare(b,'ko');};
+  D.forEach(function(d){var o=loc(d);ct[d.c]=(ct[d.c]||0)+1;if(!o.si)return;si[o.si]=(si[o.si]||0)+1;if(fsi&&o.si!==fsi)return;
+    var g=o.si+'|'+o.gu;gu[g]=gu[g]||{n:0,d:{}};gu[g].n++;if(o.dong)gu[g].d[o.dong]=(gu[g].d[o.dong]||0)+1;});
+  if(fsi&&!si[fsi])fsi='';if(cat!=='전체'&&!ct[cat])cat='전체';
+  if(fgu){var k=fgu.split('|'),G=gu[k[0]+'|'+k[1]];if(!G||(k[2]&&!G.d[k[2]]))fgu='';}
+  var op=function(v,t){return '<option value="'+esc(v)+'">'+esc(t)+'</option>';};
+  html($('fsi'),op('','시 전체')+Object.keys(si).sort(function(a,b){return si[b]-si[a]||ko(a,b);}).map(function(k){return op(k,k+' ('+si[k]+')');}).join(''));
+  html($('fgu'),op('','구·동 전체')+Object.keys(gu).sort(function(a,b){return gu[b].n-gu[a].n||ko(a,b);}).map(function(g){
+    var p=g.split('|'),nm=p[1]?(p[0]==='용인시'?'':p[0].replace(/시$/,'')+' ')+p[1]:p[0];
+    return '<optgroup label="'+esc(nm)+'">'+op(g+'|',nm+' 전체 ('+gu[g].n+')')+Object.keys(gu[g].d).sort(ko).map(function(x){return op(g+'|'+x,x+' ('+gu[g].d[x]+')');}).join('')+'</optgroup>';}).join(''));
+  html($('fcat'),op('전체','카테고리 전체')+Object.keys(ct).sort(function(a,b){return (a==='기타')-(b==='기타')||ct[b]-ct[a]||ko(a,b);}).map(function(c){return op(c,c+' ('+ct[c]+')');}).join(''));
+  $('fsi').value=fsi;$('fgu').value=fgu;$('fcat').value=cat;
+  $('fsi').className=fsi?'set':'';$('fgu').className=fgu?'set':'';$('fcat').className=cat!=='전체'?'set':'';$('freset').hidden=!filtered();
+}
+function shown(){return D.filter(function(d){return (cat==='전체'||d.c===cat)&&inArea(d)&&match(d);});}
 /* 예전에 올린 곳은 지번 주소가 없어서 한 번만 찾아 이 기기에 기억해요 */
-var filling=false;
+var filling=false,filled=0;
 function fillAreas(){
-  if(filling||!map||!svc())return;var d=D.find(function(d){return !d.j&&areas[d.id]==null;});if(!d)return;filling=true;
+  if(filling||!map||!svc())return;var d=D.find(function(d){return !d.j&&areas[d.id]==null;});if(!d){if(filled){filled=0;draw();}return;}filling=true;
   naver.maps.Service.reverseGeocode({coords:new naver.maps.LatLng(d.y,d.x),orders:naver.maps.Service.OrderType.ADDR},function(st,r){
-    filling=false;if(st!==naver.maps.Service.Status.OK){areas[d.id]='';return;}
-    areas[d.id]=r.v2&&r.v2.address&&r.v2.address.jibunAddress||'';put('matzip-area',JSON.stringify(areas));if(query)draw();fillAreas();
+    filling=false;if(st!==naver.maps.Service.Status.OK){areas[d.id]='';fillAreas();return;}
+    areas[d.id]=r.v2&&r.v2.address&&r.v2.address.jibunAddress||'';put('matzip-area',JSON.stringify(areas));if(++filled%20===0)draw();else fillAreas();
   });
 }
 function fit(){
@@ -124,9 +159,8 @@ function fit(){
 }
 
 function draw(){
-  var cats=['전체'];D.forEach(function(d){if(cats.indexOf(d.c)<0)cats.push(d.c);});if(cats.indexOf(cat)<0)cat='전체';
-  $('chips').innerHTML=D.length?cats.map(function(c){return '<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c)+'</button>';}).join(''):'';
-  $('list').innerHTML=shown().map(function(d){return '<li><button type="button" data-id="'+esc(d.id)+'"><b>'+esc(d.n)+'</b><span>'+esc(d.m.join(', '))+'</span><span class="mut">'+esc(d.w)+' 추천'+(d.likes.length?', 나도 추천 '+d.likes.length:'')+'</span></button></li>';}).join('');
+  drawFilters();
+  html($('list'),shown().map(function(d){return '<li><button type="button" data-id="'+esc(d.id)+'"><span class="top"><b>'+esc(d.n)+'</b><span class="at">'+esc(areaOf(d))+'</span></span><span>'+esc(d.m.join(', '))+'</span><span class="mut">'+esc(d.w)+' 추천'+(d.likes.length?', 나도 추천 '+d.likes.length:'')+'</span></button></li>';}).join(''));
   drawPins();drawPop();count();drawDrop();fillAreas();
 }
 function drawPins(){
@@ -150,9 +184,9 @@ function drawPop(){
 function choose(id,move){sel=id;delAsk=false;draw();var d=D.find(function(d){return d.id===id;});if(d&&map&&move){map.setZoom(Math.max(map.getZoom(),15));map.panTo(new naver.maps.LatLng(d.y,d.x));}}
 function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'err':'mut';}
 function drawDrop(){
-  var L=shown();$('drop').innerHTML=!query?'':L.length?L.slice(0,20).map(function(d){return '<button type="button" data-id="'+esc(d.id)+'"><b>'+esc(d.n)+'</b><span class="mut">'+esc(areaOf(d))+', '+esc(d.m.join(', '))+'</span></button>';}).join(''):'<p class="mut">‘'+esc(query)+'’에 맞는 맛집이 아직 없어요.</p>';
+  var L=shown();$('drop').innerHTML=!query?'':L.length?L.slice(0,20).map(function(d){return '<button type="button" data-id="'+esc(d.id)+'"><b>'+esc(d.n)+'</b><span class="mut">'+esc(areaOf(d))+', '+esc(d.m.join(', '))+'</span></button>';}).join(''):'<p class="mut">‘'+esc(query)+'’에 맞는 맛집이 '+(filtered()?'지금 필터에는 없어요.</p><button type="button" data-reset="1"><b>필터 초기화하고 다시 찾기</b></button>':'아직 없어요.</p>');
 }
-function count(){if(!ready)return;if(query){var n=shown().length;say(n?'‘'+query+'’ 검색 결과 '+n+'곳':'‘'+query+'’에 맞는 맛집이 아직 없어요.');return;}say(D.length?'맛집 '+D.length+'곳이 올라와 있어요.':'아직 올라온 맛집이 없어요. 첫 맛집을 올려주세요.');}
+function count(){if(!ready)return;if(filtered()){var c=shown().length;say(c?'조건에 맞는 맛집 '+c+'곳':'조건에 맞는 맛집이 없어요. 초기화를 눌러 다시 골라보세요.');return;}if(query){var n=shown().length;say(n?'‘'+query+'’ 검색 결과 '+n+'곳':'‘'+query+'’에 맞는 맛집이 아직 없어요.');return;}say(D.length?'맛집 '+D.length+'곳이 올라와 있어요.':'아직 올라온 맛집이 없어요. 첫 맛집을 올려주세요.');}
 
 /* ---------- 중복 확인: 이름이 같고 150m 안이거나, 한쪽 이름이 다른 쪽에 들어 있고 40m 안이면 같은 가게로 봐요(먼 지점은 다른 가게) ---------- */
 function key(s){return String(s).toLowerCase().replace(/[^0-9a-z가-힣]/g,'');}
@@ -226,12 +260,12 @@ function endPick(){picking=false;$('tip').hidden=true;$('dlg').showModal();drawP
 /* ---------- 화면 조작 ---------- */
 var fitT=0;
 function clearQ(){query='';$('q').value='';$('drop').hidden=true;clearTimeout(fitT);}
-$('q').oninput=function(){query=$('q').value.trim();cat='전체';sel=null;delAsk=false;$('drop').hidden=!query;draw();clearTimeout(fitT);if(query)fitT=setTimeout(fit,450);};
+$('q').oninput=function(){query=$('q').value.trim();sel=null;delAsk=false;$('drop').hidden=!query;draw();clearTimeout(fitT);if(query)fitT=setTimeout(fit,450);};
 $('q').onfocus=function(){$('drop').hidden=!query;};
 $('q').onkeydown=function(e){
   if(e.key==='Escape'){$('drop').hidden=true;return;}if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();clearTimeout(fitT);
   var L=shown();if(query&&L.length===1){$('drop').hidden=true;choose(L[0].id,true);}else if(query&&L.length){$('drop').hidden=true;fit();}$('q').blur();};
-$('drop').onclick=function(e){var b=e.target.closest('[data-id]');if(b){$('drop').hidden=true;clearTimeout(fitT);choose(b.dataset.id,true);}};
+$('drop').onclick=function(e){if(e.target.closest('[data-reset]')){clearF();draw();fit();return;}var b=e.target.closest('[data-id]');if(b){$('drop').hidden=true;clearTimeout(fitT);choose(b.dataset.id,true);}};
 document.addEventListener('pointerdown',function(e){if(!e.target.closest('.find'))$('drop').hidden=true;});
 $('add').onclick=function(){$('ferr').textContent='';if(!$('fw').value)$('fw').value=get('matzip-nick')||'';if(!picking)$('dlg').showModal();};
 $('no').onclick=function(){$('dlg').close();};
@@ -240,7 +274,11 @@ $('pick').onclick=function(){if(!map)return;picking=true;$('hits').innerHTML='';
 $('tipx').onclick=endPick;$('geo').onclick=geocode;
 $('fa').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();geocode();}};
 $('list').onclick=function(e){var b=e.target.closest('[data-id]');if(b&&!picking){choose(b.dataset.id,true);scrollTo(0,0);}};
-$('chips').onclick=function(e){var b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;sel=null;draw();}};
+function refil(){sel=null;delAsk=false;$('drop').hidden=true;draw();fit();}
+$('fsi').onchange=function(){fsi=$('fsi').value;fgu='';refil();};
+$('fgu').onchange=function(){fgu=$('fgu').value;refil();};
+$('fcat').onchange=function(){cat=$('fcat').value;refil();};
+$('freset').onclick=function(){clearF();refil();};
 $('pop').onclick=function(e){
   var b=e.target.closest('[data-a]'),d=D.find(function(d){return d.id===sel;});if(!b||!d)return;var a=b.dataset.a;
   if(a==='x'){sel=null;draw();return;}
@@ -255,7 +293,7 @@ $('f').onsubmit=function(e){
   else if(!ref)er='저장 서버에 연결하지 못했어요. 새로고침해 주세요.';
   $('ferr').textContent=er;if(er)return;
   put('matzip-nick',v('fw'));$('ok').disabled=true;
-  var done=function(id){var w=v('fw');$('f').reset();$('fw').value=w;noSpot();$('dlg').close();cat='전체';clearQ();choose(id,true);scrollTo(0,0);};
+  var done=function(id){var w=v('fw');$('f').reset();$('fw').value=w;noSpot();$('dlg').close();clearF();clearQ();choose(id,true);scrollTo(0,0);};
   var fail=function(){$('ferr').textContent='저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';},free=function(){$('ok').disabled=false;};
   var du=dupOf(v('fn'),spot);
   if(du){ref.child(du.id+'/likes/'+uid).set(true).then(function(){done(du.id);note('※'+du.w+'님이 이미 추천했어요!');}).catch(fail).then(free);return;}
