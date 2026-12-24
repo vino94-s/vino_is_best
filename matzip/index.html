@@ -16,12 +16,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .app{height:100dvh;min-height:540px;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}
 .bar{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--sf);border-bottom:1px solid var(--line)}
 .bar h1{font-size:21px;margin-right:auto}
-.find{position:relative;flex:0 1 320px}.find input{width:100%;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-size:16px}
-.fil{display:flex;gap:8px}.fil select{min-height:44px;width:128px;padding:8px 6px 8px 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-size:16px;text-overflow:ellipsis}.fil select.set{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}.fil .b{padding:9px 12px}
+.find{position:relative;flex:1 1 200px;max-width:320px}.find input{width:100%;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-size:16px}
+.fil{display:flex;gap:8px}.fil select{min-height:44px;width:128px;padding:8px 2px 8px 8px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-size:16px;text-overflow:ellipsis}.fil select.set{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}.mrow{display:flex;gap:10px;align-items:center;justify-content:space-between}.mrow .b{flex:none;padding:7px 13px;font-size:14px}
 .bar{flex-wrap:wrap}
 .top{display:flex;gap:4px 10px;align-items:baseline;justify-content:space-between}.top b{flex:1 1 auto}.at{flex:0 0 auto;max-width:55%;color:var(--acc);font-size:14px;font-weight:600}
 .drop{display:none}
-@media(max-width:760px){.find{order:3;flex:1 0 100%}.fil{order:4;flex:1 0 100%}.fil select{flex:1 1 0;width:0}
+@media(max-width:960px){.fil{order:4;flex:1 0 100%}}
+@media(max-width:760px){.find{order:3;flex:1 0 100%;max-width:none}.fil{order:4;flex:1 0 100%}.fil select{flex:1 1 0;width:0}
 .drop:not([hidden]){display:grid;position:absolute;z-index:120;left:0;right:0;top:calc(100% + 6px);max-height:46svh;overflow:auto;background:var(--sf);border:1px solid var(--line);border-radius:13px;box-shadow:0 8px 24px #0004;padding:6px}
 .drop button{border:0;background:none;text-align:left;padding:9px 12px;min-height:44px;border-radius:9px}.drop span{display:block}.drop p{padding:10px 12px}}
 .pane{position:relative;overflow:hidden;background:#e9e6db}#map{width:100%;height:100%;color:#17202A}
@@ -46,14 +47,14 @@ form input,form select{width:100%;min-height:46px;padding:9px 12px;border:1.5px 
 @media(max-width:760px){.app{height:auto;grid-template:auto 48svh auto/minmax(0,1fr)}.side{border:0}}
 </style></head><body>
 <div class="app">
- <div class="bar"><h1>용수사 맛집 지도</h1><div class="find" role="search"><input id="q" type="search" maxlength="30" autocomplete="off" enterkeyhint="search" placeholder="식당 이름이나 동네 검색" aria-label="식당 이름이나 동네 검색"><div class="drop" id="drop" hidden></div></div><div class="fil" role="group" aria-label="필터"><select id="fsi" aria-label="지역(시)"></select><select id="fgu" aria-label="지역(구·동)"></select><select id="fcat" aria-label="카테고리"></select><button class="b" id="freset" type="button" hidden>초기화</button></div><button class="b p" id="add" type="button">+ 맛집 올리기</button></div>
+ <div class="bar"><h1>용수사 맛집 지도</h1><div class="find" role="search"><input id="q" type="search" maxlength="30" autocomplete="off" enterkeyhint="search" placeholder="식당 이름이나 동네 검색" aria-label="식당 이름이나 동네 검색"><div class="drop" id="drop" hidden></div></div><div class="fil" role="group" aria-label="필터"><select id="fsi" aria-label="지역(시)"></select><select id="fgu" aria-label="지역(구·동)"></select><select id="fcat" aria-label="카테고리"></select></div><button class="b p" id="add" type="button">+ 맛집 올리기</button></div>
  <div class="pane"><div id="map"></div>
   <div class="fail" id="fail" hidden><h2 style="font-size:20px">지도를 불러오지 못했어요</h2><p class="mut" id="failmsg"></p></div>
   <div class="tip" id="tip" hidden><span>가게 자리를 지도에서 눌러주세요</span><button class="b" id="tipx" type="button">취소</button></div>
   <div class="note" id="note" role="status" hidden></div>
   <div class="pop" id="pop" hidden></div>
  </div>
- <aside class="side"><p class="mut" id="msg" role="status">맛집을 불러오는 중이에요.</p><ul class="list" id="list"></ul></aside>
+ <aside class="side"><div class="mrow"><p class="mut" id="msg" role="status">맛집을 불러오는 중이에요.</p><button class="b" id="freset" type="button" hidden>필터 초기화</button></div><ul class="list" id="list"></ul></aside>
 </div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 id="dt" style="font-size:22px">맛집 올리기</h2>
  <div class="fld"><label for="fn">식당 이름</label><div class="row"><input id="fn" required maxlength="30" autocomplete="off" placeholder="예: 역북 국밥"><button class="b p" type="button" id="find" hidden>검색</button></div>
@@ -113,7 +114,7 @@ function loc(d){
   for(i=0;i<T.length;i++){t=T[i];
     if(!o.si&&/^(서울|부산|대구|인천|광주|대전|울산|세종)(특별시|광역시|특별자치시)?$/.test(t)){o.si=t.slice(0,2);continue;}
     if(!o.si&&!o.gu&&/^[가-힣]{1,4}[시군]$/.test(t)){o.si=t;continue;}
-    if(!o.gu&&!o.dong&&/^[가-힣]{1,4}구$/.test(t)){o.gu=t;continue;}
+    if(!o.gu&&!o.dong&&(/^[가-힣]{1,4}구$/.test(t)||(o.si&&/^[가-힣]{1,4}군$/.test(t)))){o.gu=t;continue;}
     if(!o.dong&&(o.si||o.gu)&&(jb?/^[가-힣]+\d*(동|읍|면|가)$/:/^[가-힣]+(읍|면)$/).test(t)){o.dong=t;break;}
     if(/(로|길)\d*$/.test(t)||/^\d/.test(t))break;}
   if(!o.dong)o.dong=d.dong||'';if(!o.si&&/^(처인|기흥|수지)구$/.test(o.gu))o.si='용인시';
@@ -132,11 +133,11 @@ function drawFilters(){
   if(fsi&&!si[fsi])fsi='';if(cat!=='전체'&&!ct[cat])cat='전체';
   if(fgu){var k=fgu.split('|'),G=gu[k[0]+'|'+k[1]];if(!G||(k[2]&&!G.d[k[2]]))fgu='';}
   var op=function(v,t){return '<option value="'+esc(v)+'">'+esc(t)+'</option>';};
-  html($('fsi'),op('','시 전체')+Object.keys(si).sort(function(a,b){return si[b]-si[a]||ko(a,b);}).map(function(k){return op(k,k+' ('+si[k]+')');}).join(''));
+  html($('fsi'),op('','시 전체')+Object.keys(si).sort(function(a,b){return si[b]-si[a]||ko(a,b);}).map(function(k){return op(k,k+' '+si[k]);}).join(''));
   html($('fgu'),op('','구·동 전체')+Object.keys(gu).sort(function(a,b){return gu[b].n-gu[a].n||ko(a,b);}).map(function(g){
     var p=g.split('|'),nm=p[1]?(p[0]==='용인시'?'':p[0].replace(/시$/,'')+' ')+p[1]:p[0];
-    return '<optgroup label="'+esc(nm)+'">'+op(g+'|',nm+' 전체 ('+gu[g].n+')')+Object.keys(gu[g].d).sort(ko).map(function(x){return op(g+'|'+x,x+' ('+gu[g].d[x]+')');}).join('')+'</optgroup>';}).join(''));
-  html($('fcat'),op('전체','카테고리 전체')+Object.keys(ct).sort(function(a,b){return (a==='기타')-(b==='기타')||ct[b]-ct[a]||ko(a,b);}).map(function(c){return op(c,c+' ('+ct[c]+')');}).join(''));
+    return '<optgroup label="'+esc(nm)+'">'+op(g+'|',nm+' 전체 '+gu[g].n)+Object.keys(gu[g].d).sort(ko).map(function(x){return op(g+'|'+x,x+' '+gu[g].d[x]);}).join('')+'</optgroup>';}).join(''));
+  html($('fcat'),op('전체','카테고리')+Object.keys(ct).sort(function(a,b){return (a==='기타')-(b==='기타')||ct[b]-ct[a]||ko(a,b);}).map(function(c){return op(c,c+' '+ct[c]);}).join(''));
   $('fsi').value=fsi;$('fgu').value=fgu;$('fcat').value=cat;
   $('fsi').className=fsi?'set':'';$('fgu').className=fgu?'set':'';$('fcat').className=cat!=='전체'?'set':'';$('freset').hidden=!filtered();
 }
@@ -186,7 +187,7 @@ function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'err':'mut';}
 function drawDrop(){
   var L=shown();$('drop').innerHTML=!query?'':L.length?L.slice(0,20).map(function(d){return '<button type="button" data-id="'+esc(d.id)+'"><b>'+esc(d.n)+'</b><span class="mut">'+esc(areaOf(d))+', '+esc(d.m.join(', '))+'</span></button>';}).join(''):'<p class="mut">‘'+esc(query)+'’에 맞는 맛집이 '+(filtered()?'지금 필터에는 없어요.</p><button type="button" data-reset="1"><b>필터 초기화하고 다시 찾기</b></button>':'아직 없어요.</p>');
 }
-function count(){if(!ready)return;if(filtered()){var c=shown().length;say(c?'조건에 맞는 맛집 '+c+'곳':'조건에 맞는 맛집이 없어요. 초기화를 눌러 다시 골라보세요.');return;}if(query){var n=shown().length;say(n?'‘'+query+'’ 검색 결과 '+n+'곳':'‘'+query+'’에 맞는 맛집이 아직 없어요.');return;}say(D.length?'맛집 '+D.length+'곳이 올라와 있어요.':'아직 올라온 맛집이 없어요. 첫 맛집을 올려주세요.');}
+function count(){if(!ready)return;if(filtered()){var c=shown().length;say(c?'조건에 맞는 맛집 '+c+'곳':'조건에 맞는 맛집이 없어요. 필터를 바꿔보세요.');return;}if(query){var n=shown().length;say(n?'‘'+query+'’ 검색 결과 '+n+'곳':'‘'+query+'’에 맞는 맛집이 아직 없어요.');return;}say(D.length?'맛집 '+D.length+'곳이 올라와 있어요.':'아직 올라온 맛집이 없어요. 첫 맛집을 올려주세요.');}
 
 /* ---------- 중복 확인: 이름이 같고 150m 안이거나, 한쪽 이름이 다른 쪽에 들어 있고 40m 안이면 같은 가게로 봐요(먼 지점은 다른 가게) ---------- */
 function key(s){return String(s).toLowerCase().replace(/[^0-9a-z가-힣]/g,'');}
